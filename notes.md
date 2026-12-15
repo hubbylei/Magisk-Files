@@ -1,8 +1,14 @@
-# Magisk (14b01f9e) (31100-)
+# Magisk (8f7824af-31100)
 
-> Prevent AVD wait_for_boot hangs in CI tests<br>API 27 AVD test runs occasionally hung inside wait_for_boot until the<br>18-minute CI step timeout even after the emulator finished booting,<br>bypassing boot_timeout=100 because adb exec-out blocked indefinitely.<br>- Wrap adb exec-out getprop sys.boot_completed with a 5-second timeout<br> and track the boot deadline using wall-clock SECONDS.<br>- Move the emulator port from 5682 to 5584 (ADB port 5585) so it falls<br> within ADB's default local transport scan range (5555-5585) and can<br> automatically reconnect if the transport drops during boot or reboot.<br>Assisted-by: Gemini 4 Neon
+> init: handle skip_initramfs before charger mode (#10327)<br>On legacy SAR devices, magiskinit must mount the system root before<br>it can exec init. Since 0675a18a, off-mode charging can skip that<br>mount and leave /init pointing to an unavailable /system/bin/init.<br>When execve fails with ENOENT, PID 1 exits and the kernel panics.<br>Check charger mode after skip_initramfs but before force_normal_boot<br>so Motorola devices still skip Magisk during off-mode charging.<br>Fixes #10292<br>Assisted-by: GPT-6
 
-> app: reuse ShellInit for terminal commands<br>TerminalProcess previously spawned raw `su -c` processes directly,<br>bypassing libsu's Shell.Builder and ShellInit. As a result, module<br>installs and action scripts missed --mount-master, MAGISKTMP,<br>BOOTMODE=true, and the Samsung noDataExec BusyBox workaround, while<br>duplicating ASH_STANDALONE and BusyBox shell bootstrap logic.<br>Split ShellInit into a reusable base ShellInit (environment exports,<br>synchronized one-time noDataExec probe/copy with cached BusyBox path,<br>and BusyBox ash exec) and MainShellInit (main-shell-only RootUtils<br>binding, helper scripts, and Info.init), sharing a common<br>ShellInit.newBuilder() factory with AppContext.<br>Update runSuCommand to create a dedicated libsu Shell via<br>ShellInit.newBuilder() and run busybox script inside execTask, so<br>terminal commands inherit the full Magisk shell environment without<br>blocking the main shell.<br>Assisted-by: Gemini 4 Neon
+> app: update es translation
 
-> Share ephemeral debug signing key in CI builds<br>Splitting release and debug into parallel CI jobs caused each runner to<br>generate its own ~/.android/debug.keystore, leading to a signature<br>mismatch when running instrumentation tests from test.apk (built in<br>release) against app-debug.apk.<br>- Add a keygen job that generates an ephemeral per-run debug.keystore<br> matching AGP's default specs and uploads it as a short-lived artifact.<br>- Download the keystore into .android/debug.keystore in both release and<br> debug build jobs and point ANDROID_USER_HOME there for cross-platform<br> compatibility.<br>- Add a cleanup-key job using geekyeggo/delete-artifact@v6 to remove the<br> debug.keystore artifact once both build jobs succeed.<br>Assisted-by: Gemini 4 Neon
+> Complete the Brazilian Portuguese (pt-BR) translation
+
+> Fix typos in comments and docs
+
+> Update and fix Hebrew translation (#10229)
+
+> Reject truncated cpio records (#10136)<br>Check the available header, name, file data and padding before reading<br>each newc record. Truncated archives should produce a logged error<br>instead of terminating magiskboot with a bounds-check panic.<br>Add regressions for truncated records, oversized length fields, empty<br>archives and concatenated archives.<br>Assisted-by: GPT-6
 
