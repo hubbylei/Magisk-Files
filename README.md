@@ -1,14 +1,4 @@
-# Magisk (8f7824af-31100)
+# Magisk (abfc6936-31100)
 
-> init: handle skip_initramfs before charger mode (#10327)<br>On legacy SAR devices, magiskinit must mount the system root before<br>it can exec init. Since 0675a18a, off-mode charging can skip that<br>mount and leave /init pointing to an unavailable /system/bin/init.<br>When execve fails with ENOENT, PID 1 exits and the kernel panics.<br>Check charger mode after skip_initramfs but before force_normal_boot<br>so Motorola devices still skip Magisk during off-mode charging.<br>Fixes #10292<br>Assisted-by: GPT-6
-
-> app: update es translation
-
-> Complete the Brazilian Portuguese (pt-BR) translation
-
-> Fix typos in comments and docs
-
-> Update and fix Hebrew translation (#10229)
-
-> Reject truncated cpio records (#10136)<br>Check the available header, name, file data and padding before reading<br>each newc record. Truncated archives should produce a logged error<br>instead of terminating magiskboot with a bounds-check panic.<br>Add regressions for truncated records, oversized length fields, empty<br>archives and concatenated archives.<br>Assisted-by: GPT-6
+> Fix patching images with special characters (#10328)<br>adb shell joins its arguments with spaces without escaping, so<br>the device shell parses the image filename. A name like<br>boot(5).img fails with a syntax error before adb_patch.sh even<br>starts. Quote the remote path with shlex.quote at the adb shell<br>boundary, and quote the filename variables in adb_patch.sh and<br>boot_patch.sh so spaces and glob characters survive too.<br>Assisted-by: Gemini 4 Neon High
 
